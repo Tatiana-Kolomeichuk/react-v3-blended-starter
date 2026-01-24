@@ -1,13 +1,68 @@
 import Section from "../Section/Section";
 import Container from "../Container/Container";
+import Form from "../Form/Form";
+import toast, { Toaster } from "react-hot-toast";
+import { useState } from "react";
+import type { Photo } from "../../types/photo";
+import { getPhotos } from "../../services/photos";
+import Loader from "../Loader/Loader";
+import Text from "../Text/Text";
+import PhotosGallery from "../PhotosGallery/PhotosGallery";
+import Modal from "../Modal/Modal";
 
 export default function App() {
+  const [photos, setPhotos] = useState<Photo[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isError, setIsError] = useState(false);
+  const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);
+
+  const handleSubmit = async (query: string) => {
+    try {
+      setIsError(false);
+      setIsLoading(true);
+      setPhotos([]);
+      const result = await getPhotos(query);
+      if (result.length === 0) {
+        toast.error("Not found photos");
+        return;
+      }
+      setPhotos(result);
+    } catch {
+      setIsError(true);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  console.log(photos);
+  const handleSelectPhoto = (photo: Photo | null) => {
+    setSelectedPhoto(photo);
+  };
+  console.log(selectedPhoto);
   return (
     <>
       <Section>
-        <Container>{/* Компоненти застосунку */}</Container>
-        Home page
+        <Container>
+          <Form onSubmit={handleSubmit} />
+          {selectedPhoto && (
+            <Modal onClose={() => handleSelectPhoto(null)}>
+              <div
+                style={{
+                  backgroundColor: selectedPhoto.avg_color,
+                  borderColor: selectedPhoto.avg_color,
+                }}
+              >
+                <img src={selectedPhoto.src.large} alt={selectedPhoto.alt} />
+              </div>
+            </Modal>
+          )}
+          {isLoading && <Loader />}
+          {isError && <Text textAlign="center">Sommething went wrong</Text>}
+          {photos.length > 0 && (
+            <PhotosGallery selectPhoto={handleSelectPhoto} photos={photos} />
+          )}
+        </Container>
       </Section>
+      <Toaster />
     </>
   );
 }

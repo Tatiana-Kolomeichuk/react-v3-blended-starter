@@ -2,10 +2,22 @@ import { FiSearch } from "react-icons/fi";
 import toast from "react-hot-toast";
 
 import style from "./Form.module.css";
+interface FormProps{
+  onSubmit: (newQuery:string) => void;
+}
 
-export default function Form() {
+export default function Form({ onSubmit }: FormProps) {
+  const handleSubmit = (formData: FormData) => {
+    const newQuery = (formData.get("search") as string).trim();
+    if (!newQuery) {
+      toast.error("Enter valid query")
+      return 
+    }
+    onSubmit(newQuery)
+
+  }
   return (
-    <form className={style.form}>
+    <form action={handleSubmit} className={style.form}>
       <input
         className={style.input}
         placeholder="What do you want to write?"
